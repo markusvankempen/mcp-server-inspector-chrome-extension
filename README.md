@@ -5,7 +5,7 @@
 **A Manifest V3 Chrome extension and VS Code extension for exploring, validating, and auditing Model Context Protocol (MCP) servers.**
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-1.6.0-brightgreen.svg)](src/manifest.json)
+[![Version](https://img.shields.io/badge/version-1.9.0-brightgreen.svg)](src/manifest.json)
 [![Manifest V3](https://img.shields.io/badge/Chrome_Extension-Manifest_V3-4285F4?logo=googlechrome&logoColor=white)](src/manifest.json)
 [![VS Code](https://img.shields.io/badge/VS_Code_Extension-1.90%2B-007ACC?logo=visualstudiocode&logoColor=white)](vscode-extension)
 [![MCP](https://img.shields.io/badge/Model_Context_Protocol-compatible-7c5cd8.svg)](https://modelcontextprotocol.io)
@@ -18,7 +18,7 @@
 
 [![VS Code Marketplace](https://img.shields.io/visual-studio-marketplace/v/markusvankempen.mcp-server-inspector-auditor?label=VS%20Code%20Marketplace&logo=visualstudiocode&logoColor=white)](https://marketplace.visualstudio.com/items?itemName=markusvankempen.mcp-server-inspector-auditor)
 [![Marketplace installs](https://img.shields.io/visual-studio-marketplace/i/markusvankempen.mcp-server-inspector-auditor?label=installs)](https://marketplace.visualstudio.com/items?itemName=markusvankempen.mcp-server-inspector-auditor)
-[![Open VSX](https://img.shields.io/open-vsx/v/markusvankempen/mcp-server-inspector-auditor?label=Open%20VSX&logo=eclipseide&logoColor=white)](https://open-vsx.org/extension/markusvankempen/mcp-server-inspector-auditor)
+[![Open VSX](https://img.shields.io/open-vsx/v/markusvankempen/mcp-server-inspector?label=Open%20VSX&logo=eclipseide&logoColor=white)](https://open-vsx.org/extension/markusvankempen/mcp-server-inspector)
 [![Spec audit](https://img.shields.io/badge/audit-spec_conformance-blue.svg)](#features)
 [![Crypto posture](https://img.shields.io/badge/audit-crypto_posture-teal.svg)](#features)
 [![Security hygiene](https://img.shields.io/badge/audit-security_hygiene-red.svg)](#features)
@@ -66,22 +66,28 @@
 
 ## Overview
 
-The **MCP Server Inspector & Spec Auditor** is built for developers, AI engineers, and tool authors building and integrating Model Context Protocol servers. It provides automated specification compliance testing, deep JSONSchema Draft-07 validation on tool contracts, runtime health dry-runs, latency/token budgeting, and progressive disclosure group exploration.
+The **MCP Server Inspector & Spec Auditor** is built for developers, AI engineers, and tool authors building, debugging, and auditing Model Context Protocol servers. It combines full interactive **`@modelcontextprotocol/inspector` parity** (Tools, Prompts, Resources & URI Templates, Subscriptions, Autocompletion, Logging, Roots, Sampling/Elicitation, Persistent SSE, and live History/Notifications) with a **Dashboard & Diagnostics** landing view, **3-tier Specification Compliance Audit**, **Crypto Posture (Tier 4)**, **Security Hygiene (Tier 5)**, **SEP-2127 Server Card & Extensions Track inspection**, **Skills / Tasks / Push Events**, **MCP Apps sandboxed preview**, **Saved Server Profiles**, and **VS Code `stdio` + `mcp.json` auto-import**.
 
 ---
 
 ## Features
 
-- **3-tier specification audit** with a 0–100% compliance score, covering lifecycle, JSON-RPC errors, tools, resources, prompts, and SEP extensions.
-- **JSONSchema Draft-07 validation** of every tool contract, plus SEP-1850 safety annotation checks.
-- **Dynamic tool runner** that builds type-safe forms from tool schemas and measures latency and token size.
-- **Batch dry-run tests** across all tools with schema health scoring.
-- **README drift analyzer** comparing GitHub README claims against live server discovery.
-- **Progressive disclosure groups explorer** (`group/list`, `group/get`) with token-savings estimates.
-- **Raw JSON-RPC console** with templates; Streamable HTTP and SSE support.
-- **Tier 4: Transport & Crypto Posture** (black-box, no code scanning) with its own score, kept out of the spec score: scheme, TLS version, cipher suite, key-exchange group (hybrid post-quantum `X25519MLKEM768` vs classical), certificate and the JWT algorithm of your Bearer token (header only; the token is never shown or stored). Findings use three levels: *broken now*, *quantum-vulnerable (advisory)* and *quantum-ready*. Includes a CycloneDX CBOM fragment export. The TLS handshake checks need the VS Code edition (browsers cannot read TLS details); the Chrome extension reports them as "unknown". Loopback endpoints are skipped, and the report notes that a CDN or proxy's TLS is what you observe for proxied endpoints.
-- **Tier 5: Security Hygiene** (black-box heuristics, no code scanning) with its own score, kept out of the spec score. It scans every tool name, title, description and parameter doc for hidden or bidirectional Unicode characters, injection-style wording ("ignore previous instructions", "do not tell the user"), references to credential files, long encoded blobs, oversized descriptions, duplicate or malformed names and destructive-looking tools without safety hints. A **tool fingerprint** (SHA-256 per tool, stored locally per endpoint) reports when descriptions, schemas or annotations change after you accepted them (the "rug pull"). **Active probes are opt-in** (checkbox, off by default) and cover unauthenticated access, Origin validation (VS Code edition only), OAuth protected-resource discovery, HSTS, CORS, server banners, error-message leakage and session-ID quality. Pattern checks are heuristics: a clean report is not a guarantee.
-- **Zero runtime dependencies**, no telemetry; settings are stored locally in `chrome.storage.local`.
+- **Server Overview & Diagnostics Dashboard** — automatically explores progressive disclosure groups (`groups/get`) on connect, surfacing total unique tools (`top-level` + `group-scoped`), token savings %, Core MCP Capabilities matrix, **SEP-2127 Server Card** (`/.well-known/mcp/server-card.json`), and all advertised **Extensions Track & Proposed Extensions**.
+- **Inspector UX across all tabs** — always-visible **Server Info & Capabilities Bar** (protocol version, session ID, capability pills, Server Card & Extensions drawer, Server Instructions, quick Ping, and **Listen SSE** toggle) plus a **collapsible bottom History & Notifications drawer** showing live JSON-RPC traffic and server notifications.
+- **Unified Catalog (`Tools`, `Prompts`, `Resources`, `Groups`, `Skills`, `Tasks`, `Events`)**:
+  - **Tools**: dynamic forms from `inputSchema`, `All` vs `Top-Level` toggle, JSONSchema Draft-07 & SEP-1850 validation, **`outputSchema` validation** for `structuredContent`, rich media rendering (`image`, `audio`, embedded `resource`), and **sandboxed MCP Apps preview** (`_meta.ui.resourceUri` / `ui://` inside `<iframe sandbox="allow-scripts">`).
+  - **Resources & URI Templates**: direct reads (`resources/read`), RFC 6570 URI template expansion (`resources/templates/list`), subscriptions (`resources/subscribe` / `unsubscribe`), and HTML/MCP App preview.
+  - **Prompts**: interactive `prompts/get` forms with **argument autocompletion** (`completion/complete`).
+  - **Groups (SEP-19/21)**, **Skills (SEP-2640)**, **Tasks (SEP-2694)** (`list`, `get`, `stream`, `cancel`), and **Push Events (SEP-3415)** (`list`, `poll`, `subscribe`, `unsubscribe`).
+- **Traffic, Logging & Client Capabilities** — wire-level JSON-RPC history with JSON export, server log level control (`logging/setLevel`), workspace **Client Roots** editor (`roots/list` + `notifications/roots/list_changed`), and opt-in interactive **Sampling** (`sampling/createMessage`) & **Elicitation** (`elicitation/create`) approval queues.
+- **Persistent SSE Stream (`GET /mcp` & Legacy `GET /sse`)** — receive asynchronous server notifications (`notifications/message`, `notifications/resources/updated`, `notifications/tools/list_changed`) live while idle.
+- **Admin & Enterprise Authentication + Saved Server Profiles** — per-server saved profiles with **Bearer Token**, **HTTP Basic Auth** (username/password), **OAuth 2.0** (auto-discovery, Client Credentials, and **Authorization Code + PKCE S256**), **Admin Form Login** (`/admin/login` + session cookies), `X-API-Key`, and custom headers.
+- **3-tier specification audit** with a 0–100% compliance score and **Markdown, CSV, and HTML** report exports.
+- **Catalog validation & health** (`tools`, `prompts`, `resources`, `groups`), **README drift analyzer**, **Token budget calculator**, and **Raw JSON-RPC console**.
+- **Tier 4: Transport & Crypto Posture** (black-box, no code scanning) with its own score: scheme, TLS version, cipher suite, hybrid post-quantum key-exchange (`X25519MLKEM768`), certificate, JWT header algorithm, and CycloneDX 1.6 CBOM fragment export. (TLS handshake probing runs in the VS Code extension host via `node:tls`.)
+- **Tier 5: Security Hygiene** (black-box heuristics, no code scanning) with its own score: hidden Unicode/injection scan, SHA-256 tool fingerprinting (rug-pull detection), and opt-in active probes.
+- **VS Code `stdio` Transport & `mcp.json` Auto-Import** — spawn local `stdio` MCP servers (`shell: false`) or import HTTP/`stdio` servers directly from `.vscode/mcp.json`, `~/.cursor/mcp.json`, and Claude Desktop config.
+- **Zero runtime dependencies**, no telemetry; credentials are stored locally (`chrome.storage.local` in Chrome, OS-keychain **SecretStorage** in VS Code).
 
 ---
 
@@ -123,8 +129,10 @@ mcp-server-inspector-chrome-extension/
 │   └── icons/                 # Extension icons (16, 32, 48, 128 px)
 ├── vscode-extension/          # VS Code extension (same workbench UI in a webview)
 │   ├── package.json           # Extension manifest (views, commands, menus, settings)
-│   ├── extension.js           # Extension host: webviews, HTTP, SecretStorage, tool runner
-│   ├── session.js             # Shared MCP connection (uses the shared client)
+│   ├── extension.js           # Extension host: webviews, HTTP, SecretStorage, tool runner, stdio/mcp.json
+│   ├── session.js             # Shared MCP connection (HTTP + stdio transports)
+│   ├── stdio-transport.js     # Zero-dependency JSON-RPC 2.0 over stdio child_process transport
+│   ├── mcp-config.js          # Auto-discover servers from .vscode/mcp.json, Cursor & Claude Desktop
 │   ├── views.js               # Explorer + Workbench navigation tree views
 │   ├── tool-args.js           # Schema -> JSONC argument template, JSONC parsing
 │   ├── tls-probe.js           # TLS handshake probe for the crypto posture audit (node:tls only)
@@ -178,12 +186,15 @@ Handles JSON-RPC 2.0 over Streamable HTTP / POST, Server-Sent Events (SSE), and 
 | `getPrompt(name, args)` | `name: string, args?: Object` | `Promise<Object>` | Renders a prompt template into messages via `prompts/get`. |
 | `listGroups(cursor)` | `cursor?: string` | `Promise<Object>` | Discovers progressive disclosure capability groups (`groups/list` with fallback to `group/list`). |
 | `getGroup(name)` | `name: string` | `Promise<Object>` | Retrieves scoped tool definitions and instructions for a group (`groups/get` with fallback to `group/get`). |
-| `listTasks(cursor)` | `cursor?: string` | `Promise<Object>` | Lists asynchronous tasks via `tasks/list`. |
-| `getTask(taskId)` | `taskId: string` | `Promise<Object>` | Fetches task status and result via `tasks/get`. |
-| `streamTask(taskId, after)` | `taskId: string, after?: number` | `Promise<Object>` | Streams task events with cursor resume support via `tasks/stream`. |
-| `getServerCard()` | *none* | `Promise<Object>` | Fetches server pre-connection metadata card via `server/card` (SEP-2127). |
-| `listSkills(cursor)` | `cursor?: string` | `Promise<Object>` | Lists compound agentic skill workflows via `skills/list` (SEP-2640). |
-| `getSkill(name)` | `name: string` | `Promise<Object>` | Fetches skill manifest and steps via `skills/get` (SEP-2640). |
+| `listTasks(cursor)` / `getTask(id)` / `streamTask(id, after)` / `cancelTask(id)` | `taskId: string` | `Promise<Object>` | Manages asynchronous resumable tasks (`tasks/list`, `tasks/get`, `tasks/stream`, `tasks/cancel` — SEP-2694). |
+| `listEvents(cursor)` / `pollEvents(cursor)` / `subscribeEvent(params)` / `unsubscribeEvent(id)` | `params: Object` | `Promise<Object>` | Lists, polls, and manages push event & webhook subscriptions (`events/*` — SEP-3415). |
+| `listResourceTemplates(cursor)` / `subscribeResource(uri)` / `unsubscribeResource(uri)` | `uri: string` | `Promise<Object>` | Lists RFC 6570 URI templates (`resources/templates/list`) and manages resource subscriptions (`resources/subscribe`, `unsubscribe`). |
+| `complete(ref, argument, context)` | `ref, argument` | `Promise<Object>` | Requests argument autocompletion suggestions via `completion/complete`. |
+| `setLoggingLevel(level)` / `setRoots(roots, opts)` | `level: string` / `roots: Array` | `Promise<Object>` | Sets server log level (`logging/setLevel`) and updates workspace roots (`notifications/roots/list_changed`). |
+| `openEventStream(options)` / `closeEventStream()` | `options?: Object` | `Promise<boolean>` | Opens/closes a persistent SSE stream (`GET /mcp` with fallback to legacy `GET /sse`) routing live notifications into `trafficLog`. |
+| `fetchWellKnownServerCard()` / `getServerCard()` | *none* | `Promise<Object\|null>` | Fetches the SEP-2127 (Extensions Track) Server Card from `GET /.well-known/mcp/server-card.json` or `server/card`. |
+| `encodeBasicAuth` / `discoverOAuth` / `fetchOAuthToken` / `generatePkce` / `buildAuthorizationUrl` / `exchangeAuthCode` *(static)* | auth options | `string \| Promise<Object>` | Helpers for HTTP Basic Auth, RFC 9728/8414 OAuth discovery, Client Credentials, and RFC 7636 PKCE S256 flows. |
+| `listSkills(cursor)` / `getSkill(name)` | `cursor?: string` / `name: string` | `Promise<Object>` | Lists and retrieves compound agentic skill workflows (`skills/list`, `skills/get` — SEP-2640). |
 
 **Client capabilities.** By default the client declares only `roots` and answers `roots/list` with `options.roots` (empty by default). It answers a server's `ping` with `{}` and replies `-32601` to any other server request (such as `sampling/createMessage` or `elicitation/create`), so the server is never left waiting. The `onMessage` option receives every server notification and request, and `serverRequestCounts` tallies the requests per method.
 
@@ -195,7 +206,8 @@ Automated specification compliance and tool contract validation engine.
 | Function / Method | Parameters | Return Type | Description |
 |---|---|---|---|
 | `constructor(client)` | `client: McpClient` | `SpecTester` | Initializes tester instance with target client and 3-tier result structures. |
-| `validateToolSchema(tool)` *(static)* | `tool: Object` | `{ valid, score, errors, warnings, details }` | Deeply audits a tool definition against MCP JSONSchema Draft-07 specs and SEP-1850 safety hints. |
+| `validateToolSchema(tool)` *(static)* | `tool: Object` | `{ valid, score, errors, warnings, parameterBreakdown, details }` | Deeply audits a tool definition against MCP JSONSchema Draft-07 specs and SEP-1850 safety hints. |
+| `validateOutputAgainstSchema(data, outputSchema)` *(static)* | `data: any, outputSchema: Object` | `{ valid, errors }` | Validates a tool call's `structuredContent` payload against its declared `outputSchema`. |
 | `runFullAudit(targetVersion)` | `targetVersion: string` | `Promise<Object>` | Runs comprehensive 3-tier probe suite and computes 0–100% compliance score over SUPPORTED and UNSUPPORTED results; INFO results are listed in `informational` and not scored. |
 | `addSpecResult(...)` | `tierKey, specKey, title, refId, status, details, summaryOrReason, impact, refUrl` | `Object` | Formats and appends an individual specification compliance result (`SUPPORTED`, `UNSUPPORTED` or `INFO`) to a tier. |
 | `auditPing()` | *none* | `Promise<void>` | Checks that `ping` is answered with an empty result. |
@@ -223,6 +235,8 @@ Automated specification compliance and tool contract validation engine.
 | `testAllTools()` | *none* | `Promise<Array>` | Executes automated batch dry-run tests and schema scoring across all server tools. |
 | `analyzeReadmeDrift(readmeText, liveState)` | `readmeText: string, liveState: Object` | `Object` | Compares README.md documentation claims against runtime server discovery. |
 | `exportMarkdown(report)` *(static)* | `report: Object` | `string` | Formats full audit findings into GitHub-flavored Markdown. |
+| `exportCsv(report)` *(static)* | `report: Object` | `string` | One CSV row per specification (UTF-8 with BOM) for spreadsheets. |
+| `exportHtml(report)` *(static)* | `report: Object` | `string` | Self-contained HTML document of the audit, with the score and one table per tier. |
 
 ---
 
@@ -259,7 +273,7 @@ The complete submission package is located in [`store/LISTING.txt`](store/LISTIN
 
 ### Store Metadata Summary:
 - **Extension Name:** MCP Server Inspector & Spec Auditor
-- **Short Description:** Developer workbench for testing Model Context Protocol (MCP) servers, tool JSONSchemas, SEPs, latency, and progressive disclosure. (128 characters)
+- **Short Description:** See what your MCP server really exposes, then run it and score spec compliance before an agent does. (100 characters)
 - **Category:** Developer Tools
 - **Permissions:** `storage`, `unlimitedStorage`, `declarativeNetRequestWithHostAccess`, `host_permissions: [localhost, 127.0.0.1, demo server]`, `optional_host_permissions: ["http://*/*", "https://*/*"]` (requested per server at runtime)
 - **Images Required:**
@@ -308,15 +322,16 @@ A packaged build is also available from the [Releases](https://github.com/markus
 The same workbench runs inside VS Code. The UI code in `src/workbench` and `src/lib` is shared; the extension host in [`vscode-extension/`](vscode-extension) performs HTTP requests (no browser CORS limits), keeps credentials in VS Code **SecretStorage**, and the webview runs under a strict Content-Security-Policy.
 
 ```bash
-npm run build:vscode        # stages the shared UI and writes dist/mcp-server-inspector-auditor-<version>.vsix
-code --install-extension dist/mcp-server-inspector-auditor-1.6.0.vsix
+npm run build:vscode        # stages the shared UI and writes dist/mcp-server-inspector-<version>.vsix
+code --install-extension dist/mcp-server-inspector-1.9.0.vsix
 ```
 
 Then click the **MCP Inspector** icon in the Activity Bar:
 
-- **Server** view: connect to an MCP server and see its stats, or start the bundled **local dev server** (sample MCP server on `127.0.0.1`, port set by `mcpInspector.devServer.port`, default 3000) with one click.
-- **Explorer** view: native tree of Tools, Resources, Prompts and Groups. Click a tool to open a schema-generated **arguments editor**, click the **Run** CodeLens, and read the outcome in a JSON editor beside it.
-- **Workbench** view: the workbench navigation (spec audit, validation, drift, token budget, groups, raw JSON-RPC, ...) as a native tree; each entry opens that section in an editor tab.
+- **Server** view: connect to an MCP server over HTTP/SSE or start the bundled **local dev server** (sample MCP server on `127.0.0.1`, port set by `mcpInspector.devServer.port`, default 3000) with one click.
+- **`stdio` & `mcp.json` import**: run **MCP Inspector: Connect via stdio…** to spawn any local `stdio` MCP server, or **MCP Inspector: Import from mcp.json…** to discover servers from `.vscode/mcp.json`, `~/.cursor/mcp.json`, and Claude Desktop.
+- **Explorer** view: native tree of **Tools**, **Resources** (including URI Templates), **Prompts**, **Groups**, and **Skills**. Click a tool to open a schema-generated **arguments editor**, click the **Run** CodeLens, and read the outcome in a JSON editor beside it. Your open VS Code workspace folders are automatically exposed as `roots/list`.
+- **Workbench** view: native tree linking directly to **Dashboard & Diagnostics**, Spec Support Matrix, Unified Catalog (Tools/Prompts/Resources/Groups/Skills/Tasks/Events), Validation & Health, README Drift, Token Budget, Groups, Raw JSON-RPC, Traffic/Logs/Client, Crypto Posture, Security Hygiene, and Auth & Headers.
 
 The editor-title toolbar icon and the status bar button open the workbench too. To develop, run `npm run stage:vscode` and then `code --extensionDevelopmentPath=vscode-extension`.
 

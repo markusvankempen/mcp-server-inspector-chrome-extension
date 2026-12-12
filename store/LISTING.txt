@@ -22,8 +22,8 @@ CHROME WEB STORE — PASTE-READY COPY
 NAME
 MCP Server Inspector & Spec Auditor
 
-SHORT DESCRIPTION  (max 132 characters — 128 used)
-Developer workbench for testing Model Context Protocol (MCP) servers, tool JSONSchemas, SEPs, latency, and progressive disclosure.
+SHORT DESCRIPTION  (max 132 characters — 100 used)
+See what your MCP server really exposes, then run it and score spec compliance before an agent does.
 
 CATEGORY
 Developer Tools
@@ -53,70 +53,45 @@ declarativeNetRequestWithHostAccess — registers one session rule that removes 
 DETAILED DESCRIPTION  (paste into the Chrome Web Store listing)
 --------------------------------------------------------------------------------
 
-The MCP Server Inspector & Spec Auditor is a full-featured developer workbench and automated compliance test suite for engineers building, testing, and debugging Model Context Protocol (MCP) servers, LLM tool contracts, and protocol extensions.
+Your MCP server is only as useful as what an agent actually sees. Connect, and this inspector shows the tools, prompts, resources, and groups the server exposes, lets you run them, and scores how closely the server follows the Model Context Protocol.
 
-Whether you are building enterprise MCP servers in Node.js, Python, TypeScript, or Go, or integrating tools with LLM agents (Claude Desktop, Cursor, IBM Bob, Windsurf), this inspector provides immediate visibility into protocol handshakes, schema conformance, runtime latencies, token consumption budgets, and specification compliance.
+Built for anyone shipping an MCP server, in any language, and for anyone wiring that server into Claude Desktop, Cursor, Antigravity, IBM Bob, or Windsurf. Point it at localhost or a remote endpoint and you get a workbench instead of a curl session.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-KEY CAPABILITIES
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Connect and try it
+• One catalog for tools, prompts, resources, and groups. Render a prompt, read a resource, fetch a group, then run the tools that result names.
+• A form built from each tool's JSON Schema, or raw JSON when you want the exact payload.
+• Latency, payload size, and an estimated token count on every call.
 
-1. 3-Tier Specification Compliance Matrix Report
-Automated testing engine evaluating server conformance across:
-• Tier 1: Current Core Specification (2026-07-28 / Stable) — Lifecycle initialize handshakes, strict JSON-RPC 2.0 error handling (-32601 Method Not Found), tool discovery (tools/*), context resources (resources/*), and reusable prompts (prompts/*).
-• Tier 2: Accepted Protocol Extensions & SEPs — Tool safety annotations (readOnlyHint, idempotentHint, openWorldHint — SEP-1850), workspace roots (SEP-2636), server-initiated sampling (SEP-1577), Catalog + Query token-saving patterns, Server Cards (SEP-2127), list TTL response caching (SEP-2549), and standardized error codes (-32002 Resource Not Found — SEP-2164).
-• Tier 3: Future Proposed SEPs & RFCs — Progressive Disclosure Groups (group/list, group/get — SEP-19 / SEP-21), Structured Tool Failure classification (_meta toolFailure — SEP-3313), Resumable Task Streams (tasks/stream — SEP-2694), Compound Agentic Skills (skills/* — SEP-2640), and Out-of-Band URL Elicitation (SEP-1036).
-• 1-Click Markdown Export: Download or copy full audit reports in GitHub Markdown ready for issues, pull requests, or architecture reviews.
+See if it matches the spec
+• A scored audit of the core protocol: initialize, JSON-RPC errors, ping, tools, resources, and prompts.
+• Accepted extensions and newer proposals, including safety hints, server cards, list caching, resource-not-found errors, and progressive-disclosure groups.
+• Roots and sampling count only when the server actually uses them. Otherwise they are shown as not scored.
+• Download the report as Markdown, CSV, or HTML and drop it into a pull request.
 
-2. Tool JSONSchema Draft-07 & Contract Health Validation
-• Deep validation of inputSchema object structures, parameter constraints, enum definitions, descriptions, and required property integrity.
-• Generates a 0–100% schema health score and pinpoints missing parameter descriptions, syntax anomalies, or non-standard naming.
-• Automated batch dry-run execution: synthesizes valid sample parameters from tool schemas and tests runtime execution across all tools in sequence.
+Inspect the whole server in one place
+• Dashboard & Diagnostics automatically explores progressive disclosure groups on connect (showing all top-level and group-scoped tools), Core Capabilities, SEP-2127 Server Cards (/.well-known/mcp/server-card.json), and all Extensions Track features.
+• Full @modelcontextprotocol/inspector parity: Tools (with inputSchema & outputSchema validation, rich media, and sandboxed MCP Apps preview), Prompts (with autocompletion), Resources & URI Templates (with subscriptions), Groups (SEP-19/21), Skills (SEP-2640), Tasks (SEP-2694), and Push Events (SEP-3415).
+• Always-visible Server Info Bar (Ping, Listen SSE, Server Card) and collapsible bottom History & Notifications drawer across every tab.
+• Validation and Health checks the shape of every tool, prompt, resource, and group, then makes a live call.
+• Token budget and README drift compare context weight and GitHub README claims against live server discovery.
 
-3. Interactive Tool Runner & Live Execution
-• Dynamic Visual Forms: Auto-generates clean, type-safe input form fields directly from any tool's JSONSchema parameters (supports strings, numbers, booleans, and enums).
-• Raw JSON Editor Mode: Easily switch to raw JSON for authoring custom payloads.
-• Live Performance Diagnostics: Measures real-time execution duration (ms), estimated LLM token consumption, byte payload sizes, and classifies structured errors.
+Look past the happy path
+• Security hygiene scans published tool text for hidden characters, injection-style wording, and silent changes since you last accepted the catalog. Extra network probes stay off until you turn them on.
+• Crypto posture records the URL scheme and what the browser can see of the certificate and token header. Full TLS handshake details are in the VS Code edition, because Chrome cannot read them.
 
-4. Progressive Disclosure Groups Explorer (SEP-19 / SEP-21)
-• Inspect partitioned tool capability bundles (group/list and group/get).
-• Automatically calculates prompt context token savings achieved by keeping specialized tool schemas out of the initial system prompt until demanded.
+Talk to the server directly
+• A JSON-RPC console with templates, persistent SSE stream listening (GET /mcp & GET /sse), server log level control (logging/setLevel), Client Roots editor, and interactive Sampling / Elicitation handlers.
+• Saved multi-server profiles with Bearer tokens, HTTP Basic Auth, OAuth 2.0 (Client Credentials & PKCE), Admin Form Login, API keys, session ids, and custom headers stored locally in Chrome storage.
 
-5. GitHub README vs Live Server Drift Analyzer
-• Compare claimed tool counts, resources, and prompt templates documented in repository README.md files against live runtime server discoveries to prevent stale documentation.
+Try it on a real server
+• A hosted ticket demo and a reference server are built in.
+• Or type any HTTP endpoint. Access to a new origin is requested only when you click Connect.
 
-6. Token Budget & LLM Context Window Analyzer
-• Breakdown of prompt context tokens consumed per tool definition across standard tokenizers (~3.8–4 bytes/token).
-• Identifies heavyweight schemas consuming disproportionate context budget.
-
-7. Raw JSON-RPC 2.0 Console & Authentication Manager
-• Send arbitrary JSON-RPC protocol payloads with pre-built templates for initialize, tools/call, and group/get.
-• Configure Bearer tokens, X-API-Key, Mcp-Session-Id, and custom HTTP headers stored safely in Chrome local extension storage.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-PRE-CONFIGURED PRESETS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-• Local Test Server: http://127.0.0.1:3000/mcp
-• Render Cloud Live Demo: https://mcp-ticket-demo.onrender.com/mcp
-• Hosted Reference Server: https://mcp-reference-server-102.vercel.app/mcp
-• Custom Endpoint: Connect to any localhost, intranet, or cloud-hosted MCP endpoint.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-PRIVACY & SECURITY
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-• 100% Local Execution: Operates entirely inside your browser. No telemetry, no remote analytics, and no third-party tracking.
-• Direct Connection: Requests travel directly from your browser to your specified server endpoint with no intermediate proxies.
-• Secure Local Storage: Tokens and endpoints remain strictly sandboxed within your Chrome profile.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-OPEN SOURCE & RESEARCH
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Private by design
+• No telemetry. Requests go from your browser straight to the server you typed.
 
 Author: Markus van Kempen
-Research | Floor 7½ 🏢🤏 (https://markusvankempen.github.io/)
-Repository: https://github.com/markusvankempen/mcp-ticket-demo
+https://markusvankempen.github.io/
 License: Apache License 2.0
 
 
