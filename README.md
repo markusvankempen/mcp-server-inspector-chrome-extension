@@ -5,7 +5,7 @@
 **A Manifest V3 Chrome extension and VS Code extension for exploring, validating, and auditing Model Context Protocol (MCP) servers.**
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-1.9.0-brightgreen.svg)](src/manifest.json)
+[![Version](https://img.shields.io/badge/version-1.10.0-brightgreen.svg)](src/manifest.json)
 [![Manifest V3](https://img.shields.io/badge/Chrome_Extension-Manifest_V3-4285F4?logo=googlechrome&logoColor=white)](src/manifest.json)
 [![VS Code](https://img.shields.io/badge/VS_Code_Extension-1.90%2B-007ACC?logo=visualstudiocode&logoColor=white)](vscode-extension)
 [![MCP](https://img.shields.io/badge/Model_Context_Protocol-compatible-7c5cd8.svg)](https://modelcontextprotocol.io)
@@ -322,16 +322,16 @@ A packaged build is also available from the [Releases](https://github.com/markus
 The same workbench runs inside VS Code. The UI code in `src/workbench` and `src/lib` is shared; the extension host in [`vscode-extension/`](vscode-extension) performs HTTP requests (no browser CORS limits), keeps credentials in VS Code **SecretStorage**, and the webview runs under a strict Content-Security-Policy.
 
 ```bash
-npm run build:vscode        # stages the shared UI and writes dist/mcp-server-inspector-<version>.vsix
-code --install-extension dist/mcp-server-inspector-1.9.0.vsix
+npm run build:vscode        # stages the shared UI and writes both Open VSX & VS Code Marketplace .vsix bundles
+code --install-extension dist/mcp-server-inspector-1.10.0.vsix
 ```
 
 Then click the **MCP Inspector** icon in the Activity Bar:
 
-- **Server** view: connect to an MCP server over HTTP/SSE or start the bundled **local dev server** (sample MCP server on `127.0.0.1`, port set by `mcpInspector.devServer.port`, default 3000) with one click.
-- **`stdio` & `mcp.json` import**: run **MCP Inspector: Connect via stdio…** to spawn any local `stdio` MCP server, or **MCP Inspector: Import from mcp.json…** to discover servers from `.vscode/mcp.json`, `~/.cursor/mcp.json`, and Claude Desktop.
-- **Explorer** view: native tree of **Tools**, **Resources** (including URI Templates), **Prompts**, **Groups**, and **Skills**. Click a tool to open a schema-generated **arguments editor**, click the **Run** CodeLens, and read the outcome in a JSON editor beside it. Your open VS Code workspace folders are automatically exposed as `roots/list`.
-- **Workbench** view: native tree linking directly to **Dashboard & Diagnostics**, Spec Support Matrix, Unified Catalog (Tools/Prompts/Resources/Groups/Skills/Tasks/Events), Validation & Health, README Drift, Token Budget, Groups, Raw JSON-RPC, Traffic/Logs/Client, Crypto Posture, Security Hygiene, and Auth & Headers.
+- **Server** view: connect to an MCP server over HTTP/SSE (including URL-embedded Basic Auth `http(s)://user:pass@host/mcp`) or start the bundled **local dev server** (sample MCP server on `127.0.0.1`, port set by `mcpInspector.devServer.port`, default 3000) with one click.
+- **`stdio`, `mcp.json` import & Extension RPCs**: run **MCP Inspector: Connect via stdio…** to spawn any local `stdio` MCP server, **MCP Inspector: Import from mcp.json…** to discover servers from `.vscode/mcp.json`, `~/.cursor/mcp.json`, and Claude Desktop, or **MCP Inspector: Run Extension RPC…** to execute `groups/list`, `groups/get`, `skills/*`, `tasks/*`, `events/*`, `server/card`, or custom JSON-RPC methods into a read-only JSON result editor.
+- **Explorer** view: native tree of **Tools** (including auto-merged progressive disclosure group tools), **Resources** (including URI Templates), **Prompts**, **Groups**, and **Skills**. Click a tool to open a schema-generated **arguments editor**, click the **Run** CodeLens, and read the outcome in a JSON editor beside it. Your open VS Code workspace folders are automatically exposed as `roots/list`.
+- **Workbench** view: native tree linking directly to **Dashboard & Diagnostics**, Spec Support Matrix, Unified Catalog (Tools/Prompts/Resources/Groups/Skills/Tasks/Events/**Extensions**), Validation & Health, README Drift, Token Budget, Progressive Disclosure Groups (with direct `groups/list` & `groups/get` JSON runner), Raw JSON-RPC, Traffic/Logs/Client, Crypto Posture, Security Hygiene, and Auth & Headers.
 
 The editor-title toolbar icon and the status bar button open the workbench too. To develop, run `npm run stage:vscode` and then `code --extensionDevelopmentPath=vscode-extension`.
 
